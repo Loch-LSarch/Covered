@@ -1,0 +1,14 @@
+export const ROLES = ['Host', 'Busser', 'Expediter', 'Waiter', 'Barback', 'Bartender', 'Prep cook', 'Cook', 'Dishwasher', 'Manager'];
+export const NEXT = { Busser: 'expediter', Expediter: 'waiter', 'Prep cook': 'cook', Barback: 'bartender' };
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+export const time = (m) => { m %= 1440; const h = Math.floor(m / 60), n = m % 60; return (h % 12 || 12) + (n ? ':' + String(n).padStart(2, '0') : '') + (h < 12 ? ' AM' : ' PM'); };
+export const span = (s) => { const a = time(s.starts), b = time(s.ends); return (a.slice(-2) === b.slice(-2) ? a.slice(0, -3) : a) + '–' + b; };
+const utc = (d) => new Date(d + 'T12:00:00Z');
+export const add = (d, n) => new Date(+utc(d) + n * 864e5).toISOString().slice(0, 10);
+export const say = (d, o) => utc(d).toLocaleDateString('en-US', { timeZone: 'UTC', ...o });
+export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+export const monday = (d) => add(d, -((utc(d).getUTCDay() + 6) % 7));
+export const weekName = (m) => say(m, { month: 'short', day: 'numeric' }) + ' – ' + say(add(m, 6), { month: 'short', day: 'numeric' });
+export const clash = (a, b) => { const d = (utc(a.day) - utc(b.day)) / 6e4; return d + a.starts < b.ends && d + a.ends > b.starts; };
+export const toInput = (m) => String(Math.floor(m % 1440 / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+export const fromInput = (v) => { const p = /^(\d\d):(\d\d)/.exec(v || ''); return p ? p[1] * 60 + +p[2] : null; };
